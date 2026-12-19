@@ -1,0 +1,46 @@
+{
+    "greetings": {
+        "hello": "Hello! Welcome to the Northwest University, Kano Campus Assistant. How can I help you?",
+        "hi": "Hi! Welcome to the Northwest University, Kano Campus Assistant. How can I help you?",
+        "good morning": "Good morning! Welcome to the Northwest University, Kano Campus Assistant.",
+        "good afternoon": "Good afternoon! Welcome to the Northwest University, Kano Campus Assistant.",
+        "good evening": "Good evening! Welcome to the Northwest University, Kano Campus Assistant."
+    },
+    "general": {
+        "thanks": "You're welcome! I'm happy to help.",
+        "thank you": "You're welcome! I'm happy to help.",
+        "bye": "Goodbye! Have a great day.",
+        "goodbye": "Goodbye! Have a great day."
+    },
+    "admission": {
+        "admission": "I can provide general information about admission to Northwest University, Kano. For current admission requirements, deadlines and official announcements, students should confirm the latest information from the university.",
+        "post utme": "For current Post-UTME information, screening requirements and dates, please confirm the latest announcement from Northwest University, Kano.",
+        "utme": "Admission through UTME depends on the current university admission requirements. Please confirm the latest requirements from Northwest University, Kano.",
+        "direct entry": "Direct Entry applicants should check the current admission requirements and official announcements from Northwest University, Kano.",
+        "screening": "Screening requirements and dates may change. Students should confirm the current screening information from Northwest University, Kano."
+    },
+    "registration": {
+        "registration": "Student registration normally involves completing the required university registration processes. Always follow the current instructions provided by the university.",
+        "course registration": "Course registration involves selecting and registering for the courses required for your programme. Students should follow the current instructions from their department or university portal.",
+        "register": "To register, follow the current registration instructions provided by Northwest University, Kano, and contact your department if you need assistance."
+    },
+    "fees": {
+        "fees": "For accurate and current school fee information, students should check the official fee information provided by Northwest University, Kano.",
+        "school fees": "School fees can change depending on the programme and academic session. Please confirm the current fees from the university.",
+        "payment": "For information about fee payment procedures, students should follow the current instructions provided by Northwest University, Kano."
+    },
+    "examination": {
+        "examination": "Examination information, including schedules and instructions, should be confirmed through the university or relevant department.",
+        "exam": "Please check the current examination timetable and instructions provided by Northwest University, Kano.",
+        "exam timetable": "The examination timetable may change. Students should use the latest timetable issued by the university or their department."
+    },
+    "student_services": {
+        "library": "The university library provides academic resources and services that support teaching, learning and research.",
+        "ict": "The ICT unit supports technology-related services within the university. For specific technical assistance, students should contact the appropriate ICT support channel.",
+        "student portal": "The student portal is used for various academic and student-related activities. Students should use the current portal address and instructions provided by the university."
+    },
+    "help": {
+        "help": "I can help with general questions about admission, registration, fees, examinations, student services and other Northwest University topics.",
+        "what can you do": "I can provide general information about admission, registration, fees, examinations, student services and other campus-related topics."
+    }
+}
