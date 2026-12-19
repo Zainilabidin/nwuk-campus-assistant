@@ -1,64 +1,70 @@
 const express = require('express');
 const path = require('path');
-const fs = require('fs');
 const app = express();
-const PORT = process.env.PORT || 3000;
 app.use(express.json());
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname)));
 
-let kb = {};
-try { kb = JSON.parse(fs.readFileSync(path.join(__dirname, 'knowledge_base.json'), 'utf8')); } catch(e) {}
+let customQA = [];
 
-function clean(text) {
-  return text.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-}
+const qa = {
+  "admission": "Admission into Northwest University, Kano requires 5 O'Level credits including English and Mathematics, and a valid JAMB result. Visit the admission office or portal for application.",
+  "registration": "To register: 1) Log in to the student portal 2) Pay school fees 3) Register your courses 4) Print your course form. Deadline is usually 2 weeks after resumption.",
+  "school fees": "School fees vary by department. Check the student portal for your exact fees. Payment is online via the portal.",
+  "exam timetable": "Exam timetable is released on the student portal and department notice boards 2 weeks before exams.",
+  "library": "The University Library is open Monday to Friday 8am-6pm, Saturday 9am-2pm. Bring your student ID card.",
+  "hostel": "Hostel accommodation is allocated on first-come basis. Apply via the student portal and pay hostel fees.",
+  "student portal": "Student portal: Log in with your registration number and password. For password reset, visit ICT unit.",
+  "computer science": "Computer Science department offers BSc Computer Science. Courses include Programming, Data Structures, Database, AI, and Software Engineering.",
+  "result": "Results are published on the student portal after Senate approval. Check portal > Results.",
+  "department": "NWUK has faculties including Science, Arts, Social Sciences, Education, and Management Sciences. Ask about a specific department.",
+  "sannu": "Sannu! Barka da zuwa Northwest University, Kano. Me zan iya taimaka maka? You can ask in Hausa or English.",
+  "hello": "Hello! Welcome to Northwest University, Kano Campus Assistant. How can I help you? Try: admission, registration, school fees, exam, library, hostel.",
+  "hi": "Hi! How can I help you today?"
+};
 
-function findAnswer(message) {
-  const msg = clean(message);
-  if (!msg) return "Please type your question.";
-  // 1. Exact phrase match - best
-  let best = null;
+function findBestMatch(msg) {
+  let lower = msg.toLowerCase();
+  // Check custom admin Q&A first
+  for (let item of customQA) {
+    if (lower.includes(item.question) || item.question.includes(lower)) {
+      return item.answer;
+    }
+  }
+  // Check normal Q&A - smart matching
+  let words = lower.split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  let bestKey = null;
   let bestScore = 0;
-  for (const category in kb) {
-    for (const key in kb[category]) {
-      const k = clean(key);
-      if (msg.includes(k)) {
-        const score = k.split(' ').length * 10 + k.length;
-        if (score > bestScore) { bestScore = score; best = kb[category][key]; }
+  for (let key of Object.keys(qa)) {
+    let keyWords = key.split(' ');
+    let score = 0;
+    for (let w of words) {
+      if (key.includes(w)) score++;
+      for (let kw of keyWords) {
+        if (kw.includes(w) || w.includes(kw)) score += 0.5;
       }
     }
+    if (score > bestScore) { bestScore = score; bestKey = key; }
   }
-  if (best) return best;
-  // 2. Word overlap match - smarter
-  const msgWords = msg.split(' ');
-  for (const category in kb) {
-    for (const key in kb[category]) {
-      const keyWords = clean(key).split(' ');
-      const matched = keyWords.filter(w => msgWords.includes(w)).length;
-      if (matched > 0 && matched === keyWords.length) return kb[category][key];
-    }
-  }
-  // 3. Single keyword fallback
-  if (msg.includes('hello') || msg.includes('hi') || msg.includes('sannu') || msg.includes('kwana')) return kb.greetings?.hello || 'Hello! How can I help you?';
-  if (msg.includes('thank')) return "You're welcome! I'm happy to help.";
-  if (msg.includes('bye') || msg.includes('sai')) return 'Goodbye! Have a great day.';
-  if (msg.includes('fee') || msg.includes('payment') || msg.includes('pay')) return kb.fees?.['school fees'] || 'Please check official fee information.';
-  if (msg.includes('register') || msg.includes('registration')) return kb.registration?.registration;
-  if (msg.includes('admission') || msg.includes('admit') || msg.includes('jamb')) return kb.admission?.admission;
-  if (msg.includes('exam') || msg.includes('test')) return kb.examination?.exam;
-  if (msg.includes('result')) return kb.examination?.result;
-  if (msg.includes('library') || msg.includes('book')) return kb.student_services?.library;
-  if (msg.includes('portal')) return kb.student_services?.['student portal'];
-  if (msg.includes('hostel') || msg.includes('accommodation')) return kb.student_services?.hostel;
-  if (msg.includes('department') || msg.includes('faculty') || msg.includes('course')) return kb.academics?.department;
-
-  return "Sorry, information on that is not available in the system. Please try asking about admission, registration, fees, examinations, library, ICT, departments, hostel or student portal. You can also try simpler words, e.g. 'admission' or 'school fees'.";
+  if (bestKey && bestScore > 0) return qa[bestKey];
+  return "Sorry, I don't have that information yet. Try: admission, registration, school fees, exam timetable, library, hostel, department, result. Or visit the university admin block.";
 }
 
+app.get('/api/admin/list', (req, res) => {
+  res.json({ default: Object.keys(qa).length, custom: customQA });
+});
+
+app.post('/api/admin/add', (req, res) => {
+  const { question, answer } = req.body;
+  if (!question || !answer) return res.json({ message: 'Missing question or answer' });
+  customQA.push({ question: question.toLowerCase(), answer });
+  res.json({ message: 'Added successfully! Total custom: ' + customQA.length });
+});
+
 app.post('/api/chat', (req, res) => {
-  res.json({ reply: findAnswer(req.body.message || '') });
+  const msg = req.body.message || '';
+  const reply = findBestMatch(msg);
+  res.json({ reply });
 });
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-app.listen(PORT, () => console.log('Server running on port ' + PORT));
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log('Server running on ' + PORT));
