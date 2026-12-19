@@ -54,3 +54,46 @@ body { background: #eef2f0; }
     <input id="userInput" type="text" placeholder="Type your question here... e.g. How do I register?" onkeypress="if(event.key==='Enter') sendMsg()">
     <button onclick="sendMsg()">Send ➤</button>
   </div>
+<script>
+function addMsg(text, type) {
+  var box = document.getElementById('chatBox');
+  var div = document.createElement('div');
+  div.className = 'msg ' + type;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+async function sendMsg() {
+  var input = document.getElementById('userInput');
+  var text = input.value.trim();
+  if (!text) return;
+  addMsg(text, 'user');
+  input.value = '';
+  var typingDiv = addMsg('Bot is typing...', 'bot typing');
+  try {
+    var res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ message: text })
+    });
+    var data = await res.json();
+    if (typingDiv) typingDiv.remove();
+    addMsg(data.reply, 'bot');
+  } catch(e) {
+    if (typingDiv) typingDiv.remove();
+    addMsg('Sorry, connection error. Please try again.', 'bot');
+  }
+}
+function ask(q) {
+  document.getElementById('userInput').value = q;
+  sendMsg();
+}
+function clearChat() {
+  var box = document.getElementById('chatBox');
+  box.innerHTML = '';
+  addMsg('Chat cleared. Hello again! How can I help you?', 'bot');
+}
+</script>
+</body>
+</html>
