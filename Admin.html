@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin - NWUK Bot</title>
+<style>body{font-family:Arial;background:#eef2f0;padding:15px}h2{color:#0b5a2e}.box{background:#fff;padding:15px;border-radius:12px;max-width:600px;margin:auto}input,textarea{width:100%;padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:8px}button{background:#0b5a2e;color:#fff;border:none;padding:12px;width:100%;border-radius:8px;font-weight:bold}pre{background:#f4f4f4;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:13px}</style>
+</head><body><div class="box">
+<h2>🎓 NWUK Bot - Admin</h2><p>Add new Question & Answer</p>
+<input id="q" placeholder="Question keyword e.g. law fees">
+<textarea id="a" rows="4" placeholder="Answer..."></textarea>
+<button onclick="addQA()">Add Question</button>
+<p id="msg"></p><h3>Current Q&A in bot:</h3><pre id="list">Loading...</pre>
+</div><script>
+async function loadList(){let r=await fetch('/api/admin/list');let d=await r.json();document.getElementById('list').textContent=JSON.stringify(d,null,2)}
+async function addQA(){let q=document.getElementById('q').value;let a=document.getElementById('a').value;if(!q||!a){alert('Fill both');return}let r=await fetch('/api/admin/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,answer:a})});let d=await r.json();document.getElementById('msg').textContent=d.message;loadList()}
+loadList();
+</script></body></html>
