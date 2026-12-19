@@ -1,10 +1,23 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
+const DB_FILE = path.join(__dirname, 'database.json');
 let customQA = [];
+// Load from database file on startup
+try {
+  if (fs.existsSync(DB_FILE)) {
+    customQA = JSON.parse(fs.readFileSync(DB_FILE, 'utf8') || '[]');
+    console.log('Loaded ' + customQA.length + ' custom Q&A from database');
+  }
+} catch(e) { customQA = []; }
+
+function saveToDB() {
+  try { fs.writeFileSync(DB_FILE, JSON.stringify(customQA, null, 2)); } catch(e) { console.log('Save error', e.message); }
+}
 
 const qa = {
   "admission": "Admission into Northwest University, Kano requires 5 O'Level credits including English and Mathematics, and a valid JAMB result. Visit the admission office or portal for application.",
@@ -24,24 +37,17 @@ const qa = {
 
 function findBestMatch(msg) {
   let lower = msg.toLowerCase();
-  // Check custom admin Q&A first
   for (let item of customQA) {
-    if (lower.includes(item.question) || item.question.includes(lower)) {
-      return item.answer;
-    }
+    if (lower.includes(item.question) || item.question.includes(lower)) return item.answer;
   }
-  // Check normal Q&A - smart matching
   let words = lower.split(/[^a-z0-9]+/).filter(w => w.length > 2);
-  let bestKey = null;
-  let bestScore = 0;
+  let bestKey = null; let bestScore = 0;
   for (let key of Object.keys(qa)) {
     let keyWords = key.split(' ');
     let score = 0;
     for (let w of words) {
       if (key.includes(w)) score++;
-      for (let kw of keyWords) {
-        if (kw.includes(w) || w.includes(kw)) score += 0.5;
-      }
+      for (let kw of keyWords) { if (kw.includes(w) || w.includes(kw)) score += 0.5; }
     }
     if (score > bestScore) { bestScore = score; bestKey = key; }
   }
@@ -49,22 +55,17 @@ function findBestMatch(msg) {
   return "Sorry, I don't have that information yet. Try: admission, registration, school fees, exam timetable, library, hostel, department, result. Or visit the university admin block.";
 }
 
-app.get('/api/admin/list', (req, res) => {
-  res.json({ default: Object.keys(qa).length, custom: customQA });
-});
-
+app.get('/api/admin/list', (req, res) => { res.json({ default: Object.keys(qa).length, custom: customQA }); });
 app.post('/api/admin/add', (req, res) => {
   const { question, answer } = req.body;
   if (!question || !answer) return res.json({ message: 'Missing question or answer' });
   customQA.push({ question: question.toLowerCase(), answer });
-  res.json({ message: 'Added successfully! Total custom: ' + customQA.length });
+  saveToDB();
+  res.json({ message: 'Saved to Database! Total custom: ' + customQA.length });
 });
-
 app.post('/api/chat', (req, res) => {
   const msg = req.body.message || '';
-  const reply = findBestMatch(msg);
-  res.json({ reply });
+  res.json({ reply: findBestMatch(msg) });
 });
-
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Server running on ' + PORT));
