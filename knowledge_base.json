@@ -4,43 +4,64 @@
         "hi": "Hi! Welcome to the Northwest University, Kano Campus Assistant. How can I help you?",
         "good morning": "Good morning! Welcome to the Northwest University, Kano Campus Assistant.",
         "good afternoon": "Good afternoon! Welcome to the Northwest University, Kano Campus Assistant.",
-        "good evening": "Good evening! Welcome to the Northwest University, Kano Campus Assistant."
+        "good evening": "Good evening! Welcome to the Northwest University, Kano Campus Assistant.",
+        "sannu": "Sannu! Barka da zuwa Northwest University, Kano Campus Assistant. Me zan iya taimaka maka?",
+        "ina kwana": "Ina kwana! Barka da zuwa. Me zan iya taimaka maka?"
     },
     "general": {
         "thanks": "You're welcome! I'm happy to help.",
         "thank you": "You're welcome! I'm happy to help.",
         "bye": "Goodbye! Have a great day.",
-        "goodbye": "Goodbye! Have a great day."
+        "goodbye": "Goodbye! Have a great day.",
+        "who are you": "I am the Northwest University, Kano Campus Assistant. I can help you with admission, registration, fees, examinations, library, ICT and student portal information.",
+        "what can you do": "I can provide general information about admission, registration, fees, examinations, student services, departments, faculties, hostel, library, ICT and student portal."
     },
     "admission": {
         "admission": "I can provide general information about admission to Northwest University, Kano. For current admission requirements, deadlines and official announcements, students should confirm the latest information from the university.",
         "post utme": "For current Post-UTME information, screening requirements and dates, please confirm the latest announcement from Northwest University, Kano.",
         "utme": "Admission through UTME depends on the current university admission requirements. Please confirm the latest requirements from Northwest University, Kano.",
         "direct entry": "Direct Entry applicants should check the current admission requirements and official announcements from Northwest University, Kano.",
-        "screening": "Screening requirements and dates may change. Students should confirm the current screening information from Northwest University, Kano."
+        "screening": "Screening requirements and dates may change. Students should confirm the current screening information from Northwest University, Kano.",
+        "jamb": "JAMB is used for admission into Nigerian universities. For the current JAMB cut-off mark for Northwest University, Kano, please confirm the latest official announcement.",
+        "cut off mark": "The cut-off mark can change every session. Please confirm the current cut-off mark from the official announcement of Northwest University, Kano."
     },
     "registration": {
         "registration": "Student registration normally involves completing the required university registration processes. Always follow the current instructions provided by the university.",
         "course registration": "Course registration involves selecting and registering for the courses required for your programme. Students should follow the current instructions from their department or university portal.",
-        "register": "To register, follow the current registration instructions provided by Northwest University, Kano, and contact your department if you need assistance."
+        "register": "To register, follow the current registration instructions provided by Northwest University, Kano, and contact your department if you need assistance.",
+        "add and drop": "Add and Drop allows you to add or remove courses within the approved period. Please follow the current instructions from your department."
     },
     "fees": {
         "fees": "For accurate and current school fee information, students should check the official fee information provided by Northwest University, Kano.",
         "school fees": "School fees can change depending on the programme and academic session. Please confirm the current fees from the university.",
-        "payment": "For information about fee payment procedures, students should follow the current instructions provided by Northwest University, Kano."
+        "payment": "For information about fee payment procedures, students should follow the current instructions provided by Northwest University, Kano.",
+        "hostel fee": "Hostel fees, where applicable, are announced by the university. Please confirm the current hostel fee from the official university notice."
     },
     "examination": {
         "examination": "Examination information, including schedules and instructions, should be confirmed through the university or relevant department.",
         "exam": "Please check the current examination timetable and instructions provided by Northwest University, Kano.",
-        "exam timetable": "The examination timetable may change. Students should use the latest timetable issued by the university or their department."
+        "exam timetable": "The examination timetable may change. Students should use the latest timetable issued by the university or their department.",
+        "result": "Results are normally released through the approved university channel. Students should check the student portal or their department for current result information.",
+        "transcript": "For transcript application, students should follow the current procedure from the Exams and Records unit of the university."
+    },
+    "academics": {
+        "department": "Northwest University, Kano has different departments under its faculties. Please ask about a specific faculty or department for more information.",
+        "faculty": "The university has different faculties such as Computing, Science, Humanities and others. Please ask about a specific faculty.",
+        "computer science": "Computer Science is under the Faculty of Computing at Northwest University, Kano. For course details, please contact the Department of Computer Science.",
+        "course": "Courses depend on your programme and level. Please ask about your specific department and level, and check your course registration guide.",
+        "lecturer": "For lecturer information, please contact your department. Lecturers' office hours are normally announced by the department.",
+        "lecture timetable": "Lecture timetables are issued by departments and faculties. Please check your department notice board or portal for the current timetable."
     },
     "student_services": {
-        "library": "The university library provides academic resources and services that support teaching, learning and research.",
+        "library": "The university library provides academic resources and services that support teaching, learning and research. It provides books, e-resources and study spaces.",
         "ict": "The ICT unit supports technology-related services within the university. For specific technical assistance, students should contact the appropriate ICT support channel.",
-        "student portal": "The student portal is used for various academic and student-related activities. Students should use the current portal address and instructions provided by the university."
+        "student portal": "The student portal is used for various academic and student-related activities. Students should use the current portal address and instructions provided by the university.",
+        "hostel": "Hostel accommodation, where available, is managed by the university. Students should confirm current hostel allocation procedures from the Student Affairs Division.",
+        "clinic": "The university clinic provides basic health services to students. For emergencies, students should go to the clinic or nearest health facility immediately.",
+        "sports": "The university supports sports and recreational activities. Students can get information from the Sports Unit or Student Affairs Division."
     },
     "help": {
-        "help": "I can help with general questions about admission, registration, fees, examinations, student services and other Northwest University topics.",
+        "help": "I can help with general questions about admission, registration, fees, examinations, student services, departments, hostel and other Northwest University topics.",
         "what can you do": "I can provide general information about admission, registration, fees, examinations, student services and other campus-related topics."
     }
 }
