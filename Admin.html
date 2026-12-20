@@ -1,14 +1,83 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin - NWUK Bot</title>
-<style>body{font-family:Arial;background:#eef2f0;padding:15px}h2{color:#0b5a2e}.box{background:#fff;padding:15px;border-radius:12px;max-width:600px;margin:auto}input,textarea{width:100%;padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:8px}button{background:#0b5a2e;color:#fff;border:none;padding:12px;width:100%;border-radius:8px;font-weight:bold}pre{background:#f4f4f4;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:13px}</style>
-</head><body><div class="box">
-<h2>🎓 NWUK Bot - Admin</h2><p>Add new Question & Answer</p>
-<input id="q" placeholder="Question keyword e.g. law fees">
-<textarea id="a" rows="4" placeholder="Answer..."></textarea>
-<button onclick="addQA()">Add Question</button>
-<p id="msg"></p><h3>Current Q&A in bot:</h3><pre id="list">Loading...</pre>
-</div><script>
-async function loadList(){let r=await fetch('/api/admin/list');let d=await r.json();document.getElementById('list').textContent=JSON.stringify(d,null,2)}
-async function addQA(){let q=document.getElementById('q').value;let a=document.getElementById('a').value;if(!q||!a){alert('Fill both');return}let r=await fetch('/api/admin/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,answer:a})});let d=await r.json();document.getElementById('msg').textContent=d.message;loadList()}
-loadList();
-</script></body></html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - NWU Kano Assistant</title>
+<style>
+body{font-family:Arial;padding:20px;max-width:700px;margin:auto;background:#f4f6f8}
+.card{background:white;padding:20px;border-radius:10px;margin-bottom:20px}
+input,textarea,button{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}
+button{background:#0b6e4f;color:white;border:0;border-radius:6px;font-weight:bold}
+pre{white-space:pre-wrap;background:#eee;padding:10px}
+</style>
+</head>
+<body>
+<h2>NWU Kano Admin Panel</h2>
+
+<div class="card" id="loginBox">
+<h3>Admin Login</h3>
+<input type="password" id="password" placeholder="Enter admin password">
+<button onclick="login()">Login</button>
+<p id="loginMsg"></p>
+</div>
+
+<div class="card" id="adminBox" style="display:none">
+<h3>Add New FAQ</h3>
+<input id="question" placeholder="Question / keyword">
+<textarea id="answer" placeholder="Answer" rows="4"></textarea>
+<button onclick="addFAQ()">Save to MongoDB</button>
+<button onclick="loadList()">Load Saved FAQs</button>
+<button onclick="logout()">Logout</button>
+<pre id="output"></pre>
+</div>
+
+<script>
+let adminPassword = sessionStorage.getItem('adminPassword') || '';
+if(adminPassword) showAdmin();
+
+async function login(){
+  const password = document.getElementById('password').value;
+  const res = await fetch('/api/admin/login',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({password})
+  });
+  const data = await res.json();
+  if(data.success){
+    adminPassword = password;
+    sessionStorage.setItem('adminPassword', password);
+    showAdmin();
+  } else {
+    document.getElementById('loginMsg').innerText = data.message;
+  }
+}
+function showAdmin(){
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('adminBox').style.display='block';
+  loadList();
+}
+function logout(){
+  sessionStorage.removeItem('adminPassword');
+  location.reload();
+}
+async function addFAQ(){
+  const question = document.getElementById('question').value;
+  const answer = document.getElementById('answer').value;
+  const res = await fetch('/api/admin/add',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-admin-password':adminPassword},
+    body:JSON.stringify({question,answer})
+  });
+  const data = await res.json();
+  document.getElementById('output').innerText = JSON.stringify(data,null,2);
+}
+async function loadList(){
+  const res = await fetch('/api/admin/list',{
+    headers:{'x-admin-password':adminPassword}
+  });
+  const data = await res.json();
+  document.getElementById('output').innerText = JSON.stringify(data,null,2);
+}
+</script>
+</body>
+</html>
