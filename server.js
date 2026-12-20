@@ -1,23 +1,27 @@
 const express = require('express');
 const path = require('path');
-const fs = require('fs');
+const { MongoClient } = require('mongodb');
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
-const DB_FILE = path.join(__dirname, 'database.json');
+const MONGO_URI = process.env.MONGO_URI || '';
+let db = null;
 let customQA = [];
-// Load from database file on startup
-try {
-  if (fs.existsSync(DB_FILE)) {
-    customQA = JSON.parse(fs.readFileSync(DB_FILE, 'utf8') || '[]');
-    console.log('Loaded ' + customQA.length + ' custom Q&A from database');
-  }
-} catch(e) { customQA = []; }
 
-function saveToDB() {
-  try { fs.writeFileSync(DB_FILE, JSON.stringify(customQA, null, 2)); } catch(e) { console.log('Save error', e.message); }
+// Connect to MongoDB
+async function connectDB() {
+  if (!MONGO_URI) { console.log('No MONGO_URI - using memory only'); return; }
+  try {
+    const client = new MongoClient(MONGO_URI);
+    await client.connect();
+    db = client.db('nwukdb');
+    const docs = await db.collection('questions').find({}).toArray();
+    customQA = docs.map(d => ({ question: d.question, answer: d.answer }));
+    console.log('MongoDB connected! Loaded ' + customQA.length + ' Q&A');
+  } catch(e) { console.log('MongoDB error:', e.message); }
 }
+connectDB();
 
 const qa = {
   "admission": "Admission into Northwest University, Kano requires 5 O'Level credits including English and Mathematics, and a valid JAMB result. Visit the admission office or portal for application.",
@@ -55,13 +59,14 @@ function findBestMatch(msg) {
   return "Sorry, I don't have that information yet. Try: admission, registration, school fees, exam timetable, library, hostel, department, result. Or visit the university admin block.";
 }
 
-app.get('/api/admin/list', (req, res) => { res.json({ default: Object.keys(qa).length, custom: customQA }); });
-app.post('/api/admin/add', (req, res) => {
+app.get('/api/admin/list', (req, res) => { res.json({ default: Object.keys(qa).length, custom: customQA, db: db ? 'MongoDB Connected' : 'Memory Only' }); });
+app.post('/api/admin/add', async (req, res) => {
   const { question, answer } = req.body;
   if (!question || !answer) return res.json({ message: 'Missing question or answer' });
-  customQA.push({ question: question.toLowerCase(), answer });
-  saveToDB();
-  res.json({ message: 'Saved to Database! Total custom: ' + customQA.length });
+  const item = { question: question.toLowerCase(), answer };
+  customQA.push(item);
+  if (db) { try { await db.collection('questions').insertOne(item); } catch(e){} }
+  res.json({ message: 'Saved to MongoDB! Total custom: ' + customQA.length });
 });
 app.post('/api/chat', (req, res) => {
   const msg = req.body.message || '';
