@@ -1,7 +1,6 @@
 {
   "name": "nwuk-campus-assistant",
   "version": "1.0.0",
-  "description": "AI-Powered Campus Assistant Chatbot for Northwest University, Kano",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "dependencies": {
