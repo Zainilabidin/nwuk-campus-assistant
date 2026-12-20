@@ -149,7 +149,7 @@ const qa = {
 
 function findBestMatch(msg) {
   let lower = msg.toLowerCase();
-  for (let item of customQA) {
+  for (let item of [...customQA].sort((a,b) => b.question.length - a.question.length)) {
     if (lower.includes(item.question) || item.question.includes(lower)) return item.answer;
   }
   let words = lower.split(/[^a-z0-9]+/).filter(w => w.length > 2);
