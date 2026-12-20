@@ -167,8 +167,17 @@ function findBestMatch(msg) {
   return "Sorry, I don't have that information yet. Try: admission, registration, school fees, exam timetable, library, hostel, department, result. Or visit the university admin block.";
 }
 
-app.get('/api/admin/list', (req, res) => { res.json({ default: Object.keys(qa).length, custom: customQA, db: db ? 'MongoDB Connected' : 'Memory Only' }); });
-app.post('/api/admin/add', async (req, res) => {
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+function checkAdmin(req, res, next) {
+  if (req.headers['x-admin-password'] === ADMIN_PASSWORD) return next();
+  return res.status(401).json({ message: 'Unauthorized. Please login as admin.' });
+}
+app.post('/api/admin/login', (req, res) => {
+  if (req.body.password === ADMIN_PASSWORD) return res.json({ success: true, message: 'Login successful' });
+  return res.status(401).json({ success: false, message: 'Wrong password' });
+});
+app.get('/api/admin/list', checkAdmin ,(req, res) => { res.json({ default: Object.keys(qa).length, custom: customQA, db: db ? 'MongoDB Connected' : 'Memory Only' }); });
+app.post('/api/admin/add', checkAdmin ,async (req, res) => {
   const { question, answer } = req.body;
   if (!question || !answer) return res.json({ message: 'Missing question or answer' });
   const item = { question: question.toLowerCase(), answer };
